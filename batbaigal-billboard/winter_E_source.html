@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="mn"><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/cormorant/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cormorant/600-italic.css">
+<link rel="stylesheet" href="node_modules/@fontsource/golos-text/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/golos-text/700.css">
+<style>
+:root{
+  --ink:#16263a;          /* winter night, brand-neutral navy */
+  --ink-2:#2a4058;
+  --snow:#eef0ee;         /* tinted snow, not pure white */
+  --snow-shade:#d6dde2;
+  --cream:#f4ede2;        /* headline cream */
+  --gold:#d8b57a;         /* single warm accent */
+  --S:1800px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:var(--S);height:var(--S);background:var(--ink)}
+.board{position:relative;width:var(--S);height:var(--S);overflow:hidden;
+  background:linear-gradient(180deg,#132235 0%,#1c2f45 55%,#2b4560 100%)}
+/* warm shop-light spilling onto the snow: the signature */
+.glow{position:absolute;left:520px;top:880px;width:1500px;height:900px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(232,186,118,.42),rgba(232,186,118,.12) 55%,rgba(232,186,118,0));filter:blur(10px)}
+.snowfall{position:absolute;inset:0}
+.ground{position:absolute;left:0;right:0;bottom:0;height:720px}
+.grain{position:absolute;inset:0;opacity:.10;mix-blend-mode:overlay}
+
+/* text column, left-aligned */
+.logo{position:absolute;left:112px;top:96px;width:430px}
+.h{position:absolute;left:108px;top:380px;color:var(--cream);font-family:'Cormorant',serif;line-height:.92}
+.h .l1{font-weight:500;font-size:176px;letter-spacing:-1px;display:block}
+.h .l2{font-weight:600;font-style:italic;font-size:220px;color:var(--gold);display:block;margin-top:6px;letter-spacing:-2px}
+.rule{position:absolute;left:120px;top:842px;width:150px;height:4px;background:var(--gold)}
+
+/* cakes */
+.cake{position:absolute;display:block}
+.shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(22,38,58,.55),rgba(22,38,58,0));}
+
+.phone{position:absolute;left:120px;bottom:118px;color:var(--ink);font-family:'Golos Text',sans-serif}
+.phone .lbl{font-weight:500;font-size:44px;letter-spacing:7px;display:block;margin-bottom:6px;color:var(--ink-2)}
+.phone .num{font-weight:700;font-size:150px;letter-spacing:-2px;line-height:1}
+</style></head>
+<body><div class="board">
+  <svg class="snowfall" viewBox="0 0 1800 1800" id="sf"></svg>
+  <div class="glow" style="left:700px;top:760px;width:1200px;height:820px;opacity:.8"></div>
+  <svg class="ground" viewBox="0 0 1800 720" preserveAspectRatio="none">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3e8ea"/><stop offset=".18" stop-color="#eef0ee"/><stop offset="1" stop-color="#f3f2ee"/></linearGradient></defs>
+    <path d="M0,170 C260,110 520,150 760,120 C1040,84 1320,60 1800,96 L1800,720 L0,720 Z" fill="url(#g)"/>
+    <path d="M0,170 C260,110 520,150 760,120 C1040,84 1320,60 1800,96" fill="none" stroke="#c9d3da" stroke-width="3" opacity=".7"/>
+  </svg>
+  <div class="glow" style="left:700px;top:1120px;width:1200px;height:520px;opacity:.55"></div>
+
+  <div id="cakes"></div>
+  <img class="logo" src="assets/logo_white.png" alt="батбайгаль cakery">
+  <div class="h"><span class="l1">Хүйтэн өвөлд</span><span class="l2">дулаахан амт</span></div>
+  <div class="rule"></div>
+
+  <div class="phone"><span class="lbl">ЗАХИАЛГЫН УТАС</span><span class="num">7000-0004</span></div>
+  <svg class="grain" viewBox="0 0 1800 1800"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="1800" height="1800" filter="url(#n)"/></svg>
+</div>
+<script>
+// deterministic, sparse snowfall; denser and larger toward the viewer
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const sf=document.getElementById('sf');let h='';
+for(let i=0;i<260;i++){const x=r()*1800,y=r()*1150,d=r();
+  const rad=d<.85?1.5+r()*2.5:4+r()*5;const op=d<.85?.35+r()*.35:.55+r()*.3;
+  h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="#f4f6f7" opacity="${op.toFixed(2)}"${rad>5?' filter="url(#b)"':''}/>`}
+sf.innerHTML='<defs><filter id="b"><feGaussianBlur stdDeviation="1.6"/></filter></defs>'+h;
+
+// cakes placed by their real pixel ratios so shadows land at each base
+const C=[ // src, ratio h/w, left, bottom(y of base), width
+ ['chocolate_clean.png',745/851, 925,1262,450],
+ ['tiramisu_clean.png',678/1169,1365,1272,410],
+ ['matcha_clean.png',727/857,  850,1600,470],
+ ['redvelvet_clean.png',712/815,1310,1615,455]];
+let ch='';
+for(const [f,r,l,b,w] of C){const hh=w*r;
+ ch+=`<div class="shadow" style="left:${l-w*.06}px;top:${b-w*.16}px;width:${w*1.12}px;height:${w*.24}px"></div>`;
+ ch+=`<div class="shadow" style="left:${l+w*.08}px;top:${b-w*.07}px;width:${w*.84}px;height:${w*.11}px;opacity:.9"></div>`;
+ ch+=`<img class="cake" src="assets/${f}" style="left:${l}px;top:${b-hh}px;width:${w}px">`;}
+document.getElementById('cakes').innerHTML=ch;
+</script>
+</body></html>
